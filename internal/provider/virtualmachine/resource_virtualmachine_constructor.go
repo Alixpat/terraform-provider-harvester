@@ -409,6 +409,53 @@ func (c *Constructor) Setup() util.Processors {
 			},
 		},
 		{
+			Field: constants.FieldVirtualMachineEmulatorThreadEvenParity,
+			Parser: func(i any) error {
+				template := vmBuilder.VirtualMachine.Spec.Template
+				if !i.(bool) {
+					delete(template.ObjectMeta.Annotations, kubevirtv1.EmulatorThreadCompleteToEvenParity)
+					return nil
+				}
+				if template.ObjectMeta.Annotations == nil {
+					template.ObjectMeta.Annotations = map[string]string{}
+				}
+				template.ObjectMeta.Annotations[kubevirtv1.EmulatorThreadCompleteToEvenParity] = ""
+				return nil
+			},
+			Required: true,
+		},
+		{
+			Field: constants.FieldVirtualMachineNUMAGuestMapping,
+			Parser: func(i any) error {
+				var numa *kubevirtv1.NUMA
+				if i.(bool) {
+					numa = &kubevirtv1.NUMA{GuestMappingPassthrough: &kubevirtv1.NUMAGuestMappingPassthrough{}}
+				}
+				vmBuilder.VirtualMachine.Spec.Template.Spec.Domain.CPU.NUMA = numa
+				return nil
+			},
+			Required: true,
+		},
+		{
+			Field: constants.FieldVirtualMachineHugepagesPageSize,
+			Parser: func(i any) error {
+				var hugepages *kubevirtv1.Hugepages
+				if pageSize := i.(string); pageSize != "" {
+					hugepages = &kubevirtv1.Hugepages{PageSize: pageSize}
+				}
+				domain := &vmBuilder.VirtualMachine.Spec.Template.Spec.Domain
+				if domain.Memory == nil {
+					if hugepages == nil {
+						return nil
+					}
+					domain.Memory = &kubevirtv1.Memory{}
+				}
+				domain.Memory.Hugepages = hugepages
+				return nil
+			},
+			Required: true,
+		},
+		{
 			Field: constants.FieldVirtualMachineNetworkInterfaceMultiqueue,
 			Parser: func(i any) error {
 				var multiqueue *bool

@@ -891,3 +891,65 @@ func TestNetworkInterfaceBinding(t *testing.T) {
 		})
 	}
 }
+
+func TestNUMATuning(t *testing.T) {
+	newImporter := func(annotations map[string]string, numa *kubevirtv1.NUMA, memory *kubevirtv1.Memory) *VMImporter {
+		return &VMImporter{
+			VirtualMachine: &kubevirtv1.VirtualMachine{
+				Spec: kubevirtv1.VirtualMachineSpec{
+					Template: &kubevirtv1.VirtualMachineInstanceTemplateSpec{
+						ObjectMeta: metav1.ObjectMeta{Annotations: annotations},
+						Spec: kubevirtv1.VirtualMachineInstanceSpec{
+							Domain: kubevirtv1.DomainSpec{
+								CPU:    &kubevirtv1.CPU{NUMA: numa},
+								Memory: memory,
+							},
+						},
+					},
+				},
+			},
+		}
+	}
+
+	testcases := []struct {
+		name       string
+		importer   *VMImporter
+		evenParity bool
+		numa       bool
+		hugepages  string
+	}{
+		{
+			name:     "nothing set",
+			importer: newImporter(nil, nil, nil),
+		},
+		{
+			name:     "memory and numa without the tuning",
+			importer: newImporter(map[string]string{}, &kubevirtv1.NUMA{}, &kubevirtv1.Memory{}),
+		},
+		{
+			name: "all set",
+			importer: newImporter(
+				map[string]string{kubevirtv1.EmulatorThreadCompleteToEvenParity: ""},
+				&kubevirtv1.NUMA{GuestMappingPassthrough: &kubevirtv1.NUMAGuestMappingPassthrough{}},
+				&kubevirtv1.Memory{Hugepages: &kubevirtv1.Hugepages{PageSize: constants.HugepagesPageSize1Gi}},
+			),
+			evenParity: true,
+			numa:       true,
+			hugepages:  constants.HugepagesPageSize1Gi,
+		},
+	}
+
+	for _, tc := range testcases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.importer.EmulatorThreadEvenParity(); got != tc.evenParity {
+				t.Errorf("EmulatorThreadEvenParity() = %v, expected %v", got, tc.evenParity)
+			}
+			if got := tc.importer.NUMAPassthrough(); got != tc.numa {
+				t.Errorf("NUMAPassthrough() = %v, expected %v", got, tc.numa)
+			}
+			if got := tc.importer.HugepagesPageSize(); got != tc.hugepages {
+				t.Errorf("HugepagesPageSize() = %v, expected %v", got, tc.hugepages)
+			}
+		})
+	}
+}

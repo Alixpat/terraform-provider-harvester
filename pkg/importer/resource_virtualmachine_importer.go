@@ -81,6 +81,24 @@ func (v *VMImporter) IsolateEmulatorThread() bool {
 	return bool(v.VirtualMachine.Spec.Template.Spec.Domain.CPU.IsolateEmulatorThread)
 }
 
+func (v *VMImporter) EmulatorThreadEvenParity() bool {
+	_, ok := v.VirtualMachine.Spec.Template.ObjectMeta.Annotations[kubevirtv1.EmulatorThreadCompleteToEvenParity]
+	return ok
+}
+
+func (v *VMImporter) NUMAPassthrough() bool {
+	numa := v.VirtualMachine.Spec.Template.Spec.Domain.CPU.NUMA
+	return numa != nil && numa.GuestMappingPassthrough != nil
+}
+
+func (v *VMImporter) HugepagesPageSize() string {
+	memory := v.VirtualMachine.Spec.Template.Spec.Domain.Memory
+	if memory == nil || memory.Hugepages == nil {
+		return ""
+	}
+	return memory.Hugepages.PageSize
+}
+
 func (v *VMImporter) NetworkInterfaceMultiQueue() bool {
 	multiQueue := v.VirtualMachine.Spec.Template.Spec.Domain.Devices.NetworkInterfaceMultiQueue
 	return multiQueue != nil && *multiQueue
@@ -493,6 +511,9 @@ func ResourceVirtualMachineStateGetter(vm *kubevirtv1.VirtualMachine, vmi *kubev
 			constants.FieldVirtualMachineBlockMultiQueue:            vmImporter.BlockMultiQueue(),
 			constants.FieldVirtualMachineIOThreadsPolicy:            vmImporter.IOThreadsPolicy(),
 			constants.FieldVirtualMachineIOThreadsCount:             vmImporter.IOThreadsCount(),
+			constants.FieldVirtualMachineEmulatorThreadEvenParity:   vmImporter.EmulatorThreadEvenParity(),
+			constants.FieldVirtualMachineNUMAGuestMapping:           vmImporter.NUMAPassthrough(),
+			constants.FieldVirtualMachineHugepagesPageSize:          vmImporter.HugepagesPageSize(),
 			constants.FieldVirtualMachineNodeSelector:               vm.Spec.Template.Spec.NodeSelector,
 			constants.FieldVirtualMachineHostDevice:                 vmImporter.HostDevice(),
 		},

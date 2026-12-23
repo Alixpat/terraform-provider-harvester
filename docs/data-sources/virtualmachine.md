@@ -46,8 +46,10 @@ data "harvester_virtualmachine" "opensuse154" {
 - `description` (String) Any text you want that better describes this resource
 - `disk` (List of Object) (see [below for nested schema](#nestedatt--disk))
 - `efi` (Boolean)
+- `emulator_thread_even_parity` (Boolean) Set the alpha.kubevirt.io/EmulatorThreadCompleteToEvenParity annotation on the VM template: with isolate_emulator_thread and an even number of vCPUs, KubeVirt dedicates two CPUs instead of one to the emulator threads, which also run the vhost network threads. The VM then takes cpu + 2 dedicated CPUs.
 - `host_device` (List of Object) Attaches a host device to the VM (see [below for nested schema](#nestedatt--host_device))
 - `hostname` (String)
+- `hugepages_page_size` (String) Back the guest memory with hugepages of this size, which must be preallocated on the node, more info: https://kubevirt.io/user-guide/compute/virtual_hardware/#hugepages
 - `id` (String) The ID of this resource.
 - `input` (List of Object) (see [below for nested schema](#nestedatt--input))
 - `io_threads_count` (Number) Number of IOThreads to allocate, only valid when io_threads_policy is "supplementalPool"
@@ -61,6 +63,7 @@ data "harvester_virtualmachine" "opensuse154" {
 - `network_interface_multiqueue` (Boolean) Enable multiqueue on virtio network interfaces, allocating one queue per vCPU. Improves network throughput on VMs with multiple vCPUs.
 - `node_name` (String)
 - `node_selector` (Map of String) Node selector for scheduling the VM. The key is the label key and the value is the label value.
+- `numa_guest_mapping_passthrough` (Boolean) Map the guest NUMA topology to the host NUMA nodes of the CPUs assigned to the VM (cpu.numa.guestMappingPassthrough), so its memory is allocated on those nodes. Requires cpu_pinning and hugepages_page_size, more info: https://kubevirt.io/user-guide/compute/numa/
 - `requests` (List of Object) Resource requests for the VM. When unset, Harvester's overcommit webhook manages these values. (see [below for nested schema](#nestedatt--requests))
 - `reserved_memory` (String)
 - `restart_after_update` (Boolean) restart vm after the vm is updated

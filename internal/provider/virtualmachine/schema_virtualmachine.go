@@ -170,6 +170,24 @@ please use %s instead of this deprecated field:
 			Optional:    true,
 			Default:     false,
 		},
+		constants.FieldVirtualMachineEmulatorThreadEvenParity: {
+			Type:        schema.TypeBool,
+			Description: fmt.Sprintf("Set the %s annotation on the VM template: with %s and an even number of vCPUs, KubeVirt dedicates two CPUs instead of one to the emulator threads, which also run the vhost network threads. The VM then takes cpu + 2 dedicated CPUs.", kubevirtv1.EmulatorThreadCompleteToEvenParity, constants.FieldVirtualMachineIsolateEmulatorThread),
+			Optional:    true,
+			Default:     false,
+		},
+		constants.FieldVirtualMachineNUMAGuestMapping: {
+			Type:        schema.TypeBool,
+			Description: fmt.Sprintf("Map the guest NUMA topology to the host NUMA nodes of the CPUs assigned to the VM (cpu.numa.guestMappingPassthrough), so its memory is allocated on those nodes. Requires %s and %s, more info: https://kubevirt.io/user-guide/compute/numa/", constants.FieldVirtualMachineCPUPinning, constants.FieldVirtualMachineHugepagesPageSize),
+			Optional:    true,
+			Default:     false,
+		},
+		constants.FieldVirtualMachineHugepagesPageSize: {
+			Type:         schema.TypeString,
+			Description:  "Back the guest memory with hugepages of this size, which must be preallocated on the node, more info: https://kubevirt.io/user-guide/compute/virtual_hardware/#hugepages",
+			Optional:     true,
+			ValidateFunc: validation.StringInSlice([]string{constants.HugepagesPageSize2Mi, constants.HugepagesPageSize1Gi, ""}, false),
+		},
 		constants.FieldVirtualMachineNetworkInterfaceMultiqueue: {
 			Type:        schema.TypeBool,
 			Description: "Enable multiqueue on virtio network interfaces, allocating one queue per vCPU. Improves network throughput on VMs with multiple vCPUs.",

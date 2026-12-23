@@ -13,8 +13,10 @@ const (
 	FieldVirtualMachineCreateInitialSnapshot      = "create_initial_snapshot"
 	FieldVirtualMachineDisk                       = "disk"
 	FieldVirtualMachineEFI                        = "efi"
+	FieldVirtualMachineEmulatorThreadEvenParity   = "emulator_thread_even_parity"
 	FieldVirtualMachineHostDevice                 = "host_device"
 	FieldVirtualMachineHostname                   = "hostname"
+	FieldVirtualMachineHugepagesPageSize          = "hugepages_page_size"
 	FieldVirtualMachineIOThreadsCount             = "io_threads_count"
 	FieldVirtualMachineIOThreadsPolicy            = "io_threads_policy"
 	FieldVirtualMachineInput                      = "input"
@@ -25,6 +27,7 @@ const (
 	FieldVirtualMachineNetworkInterface           = "network_interface"
 	FieldVirtualMachineNetworkInterfaceMultiqueue = "network_interface_multiqueue"
 	FieldVirtualMachineNodeSelector               = "node_selector"
+	FieldVirtualMachineNUMAGuestMapping           = "numa_guest_mapping_passthrough"
 	FieldVirtualMachineRequests                   = "requests"
 	FieldVirtualMachineReservedMemory             = "reserved_memory"
 	FieldVirtualMachineRestartAfterUpdate         = "restart_after_update"
@@ -33,6 +36,9 @@ const (
 	FieldVirtualMachineSecureBoot                 = "secure_boot"
 	FieldVirtualMachineStart                      = "start"
 	FieldVirtualMachineTPM                        = "tpm"
+
+	HugepagesPageSize2Mi = "2Mi"
+	HugepagesPageSize1Gi = "1Gi"
 
 	StateVirtualMachineStarting = "Starting"
 	StateVirtualMachineRunning  = "Running"
